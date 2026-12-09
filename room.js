@@ -49,10 +49,13 @@
   }
   async function refreshWall(){
     wall.innerHTML='';
+    const own=roomPhotos.filter(p=>p.user_id===ownUser.id).sort((a,b)=>a.shot_number-b.shot_number);
     const others=roomPhotos.filter(p=>p.user_id!==ownUser.id).sort((a,b)=>a.shot_number-b.shot_number);
-    for(const p of others){const {data,error}=await client.storage.from('room-photos').createSignedUrl(p.storage_path,3600);if(error)continue;const img=document.createElement('img');img.src=data.signedUrl;img.alt='Your buddy’s photo '+p.shot_number;wall.append(img);}
+    const signed=async rows=>Promise.all(rows.map(async p=>{const {data,error}=await client.storage.from('room-photos').createSignedUrl(p.storage_path,3600);if(error){console.error('Could not create photo URL:',error);return null;}return data?.signedUrl||null;}));
+    const [ownUrls,otherUrls]=await Promise.all([signed(own),signed(others)]);
+    others.forEach((p,i)=>{if(!otherUrls[i])return;const img=document.createElement('img');img.src=otherUrls[i];img.alt='Your buddy’s photo '+p.shot_number;wall.append(img);});
     document.getElementById('buddy-live-count').textContent=others.length+' / 3 buddy photos received';
-    if(others.length===3){const urls=await Promise.all(others.map(async p=>{const {data}=await client.storage.from('room-photos').createSignedUrl(p.storage_path,3600);return data?.signedUrl;}));window.setLiveBuddyPhotos(urls.filter(Boolean));}
+    window.setLiveRoomPhotos?.(ownUrls.filter(Boolean),otherUrls.filter(Boolean));
   }
   window.roomUploadPhoto=async(index,dataUrl)=>{
     if(!activeRoom||!ownUser)return;
