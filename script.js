@@ -54,7 +54,7 @@ async function renderStrip(forceDuo=false,preview=false){
  if(style==="film"){
    ctx.fillStyle="#111";ctx.fillRect(0,0,W,H);ctx.fillStyle="#f3edda";ctx.fillRect(56,0,548,H);
    for(let y=18;y<H;y+=42){ctx.fillStyle="#f3edda";ctx.fillRect(12,y,28,22);ctx.fillRect(620,y,28,22)}
-   drawText("KODAK 400  •  SNAP!BOOTH",330,58,22,"#111","bold mono","center");
+   
    const top=105,cellH=190,gap=20;for(let i=0;i<count;i++){const y=top+i*(cellH+gap);photo(imgs[i],91,y,478,cellH,i);drawText(String(i+1).padStart(2,"0"),72,y+24,14,"#e4ff70","bold mono");}
    drawText(caption||"A MOMENT WORTH KEEPING",330,H-35,18,"#111","bold mono","center");emoji();
  }else if(style==="polaroid"){
@@ -62,16 +62,16 @@ async function renderStrip(forceDuo=false,preview=false){
    for(let i=0;i<count;i++){const col=i%2,row=Math.floor(i/2),x=35+col*300,y=35+row*325;ctx.save();ctx.translate(x+130,y+135);ctx.rotate((i%2?2:-2)*Math.PI/180);ctx.fillStyle="#fffdf8";ctx.fillRect(-126,-132,252,290);photo(imgs[i],-111,-117,222,205,i);ctx.fillStyle="#332b36";ctx.font="bold 13px sans-serif";ctx.textAlign="center";ctx.fillText(["YOU","YOUR PERSON"][i%2]+" · 0"+(Math.floor(i/2)+1),0,111);ctx.restore();}
    drawText(caption||"OUR LITTLE MOMENTS",330,H-25,19,t.ink,"bold sans-serif","center");emoji();
  }else if(style==="contact"){
-   ctx.fillStyle=t.bg;ctx.fillRect(0,0,W,H);drawText("CONTACT SHEET / 001",32,50,20,t.ink,"bold mono");
-   for(let i=0;i<count;i++){const col=i%3,row=Math.floor(i/3),x=30+col*205,y=90+row*290;photo(imgs[i],x,y,185,230,i);drawText("FRAME 0"+(i+1),x,y+252,12,t.ink,"bold mono");}
+   ctx.fillStyle=t.bg;ctx.fillRect(0,0,W,H);
+   for(let i=0;i<count;i++){const col=i%3,row=Math.floor(i/3),x=30+col*205,y=90+row*290;photo(imgs[i],x,y,185,230,i);}
    drawText(caption||"THE GOOD TIMES",330,H-25,19,t.ink,"bold sans-serif","center");emoji();
  }else if(style==="scrapbook"){
-   ctx.fillStyle="#f4e6d8";ctx.fillRect(0,0,W,H);drawText("LITTLE THINGS, BIG MEMORIES",32,48,21,t.ink,"bold sans-serif");
-   for(let i=0;i<count;i++){const col=i%2,row=Math.floor(i/2),x=35+col*300,y=82+row*285;ctx.fillStyle="#fffdf7";ctx.fillRect(x-8,y-8,264,245);photo(imgs[i],x,y,248,210,i);ctx.fillStyle=t.accent;ctx.fillRect(x+84,y-14,80,18);drawText(["♡","✦","♥"][i%3],x+220,y+232,19,t.ink,"bold sans-serif");}
+   ctx.fillStyle="#f4e6d8";ctx.fillRect(0,0,W,H);
+   for(let i=0;i<count;i++){const col=i%2,row=Math.floor(i/2),x=35+col*300,y=82+row*285;ctx.fillStyle="#fffdf7";ctx.fillRect(x-8,y-8,264,245);photo(imgs[i],x,y,248,210,i);ctx.fillStyle=t.accent;ctx.fillRect(x+84,y-14,80,18);}
    drawText(caption||"US, LATELY ♡",330,H-25,19,t.ink,"bold sans-serif","center");emoji();
  }else{
-   ctx.fillStyle=t.bg;ctx.fillRect(0,0,W,H);ctx.fillStyle=t.ink;ctx.fillRect(0,0,W,94);drawText("SNAP!BOOTH  /  PHOTO STRIP",28,36,17,"#fff","bold mono");drawText("YOU + YOUR PERSON",28,72,30,"#fff","bold sans-serif");
-   for(let i=0;i<count;i++){const col=i%2,row=Math.floor(i/2),x=28+col*306,y=116+row*300;photo(imgs[i],x,y,282,250,i);drawText((i%2?"YOUR PERSON":"YOU")+"  /  0"+(Math.floor(i/2)+1),x,y+270,11,t.ink,"bold mono");}
+   ctx.fillStyle=t.bg;ctx.fillRect(0,0,W,H);
+   for(let i=0;i<count;i++){const col=i%2,row=Math.floor(i/2),x=28+col*306,y=116+row*300;photo(imgs[i],x,y,282,250,i);}
    drawText(caption||"A MOMENT WORTH KEEPING ♡",330,H-25,18,t.ink,"bold sans-serif","center");emoji();
  }
  return canvas.toDataURL("image/png");
