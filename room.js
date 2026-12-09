@@ -68,5 +68,5 @@
   createBtn.addEventListener('click',createRoom);joinBtn.addEventListener('click',joinRoom);
   copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(invite.value);setStatus('Invite link copied!');}catch(e){setStatus('Copy this invite link: '+invite.value);}});
   const code=new URLSearchParams(location.hash.slice(1)).get('room');if(code){codeInput.value=code;panel.scrollIntoView({behavior:'smooth',block:'center'});}
-  window.setLiveBuddyPhotos=urls=>{if(urls.length===3){window.liveBuddyPhotos=urls;document.getElementById('buddy-live-count').textContent='All three buddy photos received · duo strip ready';}};
+  window.setLiveBuddyPhotos=urls=>{if(urls.length===3){window.liveBuddyPhotos=urls;document.getElementById('buddy-live-count').textContent='All three buddy photos received · duo strip ready';window.refreshPhotoBooth?.();}};
 })();
