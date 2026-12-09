@@ -19,7 +19,7 @@ create table if not exists public.room_photos (
   id uuid primary key default gen_random_uuid(),
   room_id uuid not null references public.rooms(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
-  shot_number int not null check (shot_number between 1 and 3),
+  shot_number int not null check (shot_number between 1 and 5),
   storage_path text not null,
   created_at timestamptz not null default now(),
   unique(room_id,user_id,shot_number)
