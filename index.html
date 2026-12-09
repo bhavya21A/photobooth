@@ -7,6 +7,20 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <section id="welcome-screen" class="welcome-screen" aria-labelledby="welcome-title">
+    <div class="welcome-grain" aria-hidden="true"></div>
+    <div class="welcome-top"><span>THE LITTLE PHOTO STUDIO</span><span>SNAP BOOTH / 001</span></div>
+    <div class="welcome-content">
+      <div class="welcome-camera" aria-hidden="true"><span class="camera-flash"></span><span class="camera-lens"></span><span class="camera-spark">✳</span></div>
+      <p class="welcome-eyebrow">A MOMENT, MADE YOURS</p>
+      <h1 id="welcome-title">Snap<span>Booth.</span></h1>
+      <p class="welcome-description">A tiny corner of the internet to capture your favourite little moments.</p>
+      <button id="enter-booth" class="enter-booth" type="button">STEP INSIDE <span aria-hidden="true">↗</span></button>
+      <p class="welcome-note">CAMERA ACCESS IS ONLY REQUESTED WHEN YOU ENTER</p>
+    </div>
+    <div class="welcome-bottom"><span>MAKE A FACE. KEEP A MEMORY.</span><span>✦ HAVE FUN ✦</span></div>
+  </section>
+  <main id="booth-app" class="booth-app" inert>
   <h1>📸 Snap Booth</h1>
 
   <div id="video-canvas-container">
@@ -49,6 +63,7 @@
   <audio id="snapSound" src="snap.mp3" preload="auto"></audio>
 
   <script src="script.js"></script>
+</main>
 </body>
 
 </html>
