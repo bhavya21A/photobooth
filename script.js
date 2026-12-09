@@ -13,13 +13,30 @@ let currentFilter = 'none';
 let images = [];
 let stickerImages = [];
 
-// Webcam stream
-navigator.mediaDevices.getUserMedia({ video: true })
-  .then(stream => {
+// Request webcam permission only after the visitor enters the booth.
+const welcomeScreen = document.getElementById("welcome-screen");
+const boothApp = document.getElementById("booth-app");
+const enterBoothBtn = document.getElementById("enter-booth");
+
+async function startCamera() {
+  enterBoothBtn.disabled = true;
+  enterBoothBtn.innerHTML = 'OPENING CAMERA <span aria-hidden="true">…</span>';
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
     video.srcObject = stream;
-    video.play();
-  })
-  .catch(err => console.error("Webcam error:", err));
+    await video.play();
+    boothApp.inert = false;
+    welcomeScreen.classList.add("welcome-screen--leaving");
+    window.setTimeout(() => welcomeScreen.remove(), 650);
+  } catch (err) {
+    console.error("Webcam error:", err);
+    enterBoothBtn.disabled = false;
+    enterBoothBtn.innerHTML = 'TRY AGAIN <span aria-hidden="true">↗</span>';
+    welcomeScreen.querySelector(".welcome-note").textContent =
+      "CAMERA ACCESS IS NEEDED — CHECK YOUR BROWSER PERMISSIONS AND TRY AGAIN.";
+  }
+}
+enterBoothBtn.addEventListener("click", startCamera);
 
 // Apply filter live
 filterSelect.addEventListener("change", () => {
