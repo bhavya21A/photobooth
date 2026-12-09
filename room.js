@@ -54,7 +54,7 @@
     const signed=async rows=>Promise.all(rows.map(async p=>{const {data,error}=await client.storage.from('room-photos').createSignedUrl(p.storage_path,3600);if(error){console.error('Could not create photo URL:',error);return null;}return data?.signedUrl||null;}));
     const [ownUrls,otherUrls]=await Promise.all([signed(own),signed(others)]);
     others.forEach((p,i)=>{if(!otherUrls[i])return;const img=document.createElement('img');img.src=otherUrls[i];img.alt='Your buddy’s photo '+p.shot_number;wall.append(img);});
-    document.getElementById('buddy-live-count').textContent=others.length+' / 3 buddy photos received';
+    const target=Number(document.getElementById('shot-count-select')?.value)||3;document.getElementById('buddy-live-count').textContent=others.length+' / '+target+' buddy photos received';
     window.setLiveRoomPhotos?.(ownUrls.filter(Boolean),otherUrls.filter(Boolean));
   }
   window.roomUploadPhoto=async(index,dataUrl)=>{
@@ -71,5 +71,5 @@
   createBtn.addEventListener('click',createRoom);joinBtn.addEventListener('click',joinRoom);
   copyBtn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(invite.value);setStatus('Invite link copied!');}catch(e){setStatus('Copy this invite link: '+invite.value);}});
   const code=new URLSearchParams(location.hash.slice(1)).get('room');if(code){codeInput.value=code;panel.scrollIntoView({behavior:'smooth',block:'center'});}
-  window.setLiveBuddyPhotos=urls=>{if(urls.length===3){window.liveBuddyPhotos=urls;document.getElementById('buddy-live-count').textContent='All buddy photos received · duo strip ready';window.refreshPhotoBooth?.();}};
+  window.setLiveBuddyPhotos=urls=>{const target=Number(document.getElementById('shot-count-select')?.value)||3;window.liveBuddyPhotos=urls;document.getElementById('buddy-live-count').textContent=urls.length+' / '+target+' buddy photos received';window.refreshPhotoBooth?.();};
 })();
