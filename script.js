@@ -1,163 +1,22 @@
-const video = document.getElementById("video");
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-const captureBtn = document.getElementById("capture");
-const countdownEl = document.getElementById("countdown");
-const filterSelect = document.getElementById("filter");
-const snapSound = document.getElementById("snapSound");
-const downloadBtn = document.getElementById("download");
-const stripContainer = document.getElementById("strip-container");
-const stickerArea = document.getElementById("sticker-area");
-
-let currentFilter = 'none';
-let images = [];
-let stickerImages = [];
-
-// Request webcam permission only after the visitor enters the booth.
-const welcomeScreen = document.getElementById("welcome-screen");
-const boothApp = document.getElementById("booth-app");
-const enterBoothBtn = document.getElementById("enter-booth");
-
-async function startCamera() {
-  enterBoothBtn.disabled = true;
-  enterBoothBtn.innerHTML = 'OPENING CAMERA <span aria-hidden="true">…</span>';
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-    video.srcObject = stream;
-    await video.play();
-    boothApp.inert = false;
-    welcomeScreen.classList.add("welcome-screen--leaving");
-    window.setTimeout(() => welcomeScreen.remove(), 650);
-  } catch (err) {
-    console.error("Webcam error:", err);
-    enterBoothBtn.disabled = false;
-    enterBoothBtn.innerHTML = 'TRY AGAIN <span aria-hidden="true">↗</span>';
-    welcomeScreen.querySelector(".welcome-note").textContent =
-      "CAMERA ACCESS IS NEEDED — CHECK YOUR BROWSER PERMISSIONS AND TRY AGAIN.";
-  }
-}
-enterBoothBtn.addEventListener("click", startCamera);
-
-// Apply filter live
-filterSelect.addEventListener("change", () => {
-  currentFilter = filterSelect.value;
-  video.style.filter = currentFilter;
-});
-
-// Countdown before capture
-function countdownAndCapture() {
-  let seconds = 3;
-  countdownEl.textContent = seconds;
-
-  const interval = setInterval(() => {
-    seconds--;
-    countdownEl.textContent = seconds;
-    if (seconds === 0) {
-      clearInterval(interval);
-      countdownEl.textContent = "";
-      snapSound.play();
-      captureImage();
-    }
-  }, 1000);
-}
-
-// Drag-and-drop sticker logic
-function enableStickerDrag(sticker) {
-  sticker.addEventListener("dragstart", e => {
-    e.dataTransfer.setData("text/plain", e.target.src);
-  });
-}
-
-canvas.addEventListener("dragover", e => {
-  e.preventDefault();
-});
-
-canvas.addEventListener("drop", e => {
-  e.preventDefault();
-  const src = e.dataTransfer.getData("text/plain");
-  const img = new Image();
-  img.src = src;
-
-  const rect = canvas.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-
-  img.onload = () => {
-    ctx.drawImage(img, x - 25, y - 25, 50, 50); // Draw sticker on canvas
-    stickerImages.push({ src, x: x - 25, y: y - 25 }); // Save for strip
-  };
-});
-
-// Capture photo
-function captureImage() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.filter = currentFilter;
-  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-  stickerImages.forEach(sticker => {
-    const img = new Image();
-    img.src = sticker.src;
-    img.onload = () => {
-      ctx.drawImage(img, sticker.x, sticker.y, 50, 50);
-    };
-  });
-
-  // Wait a bit for stickers to draw
-  setTimeout(() => {
-    const dataURL = canvas.toDataURL("image/png");
-    images.push({ src: dataURL, stickers: [...stickerImages] });
-    displayInStrip(dataURL);
-
-    if (images.length === 3) {
-      createPhotoStrip();
-    }
-  }, 200);
-}
-
-// Display single image preview
-function displayInStrip(dataUrl) {
-  const img = document.createElement("img");
-  img.src = dataUrl;
-  img.classList.add("strip-image");
-  stripContainer.appendChild(img);
-}
-
-// Create vertical strip with borders and stickers
-function createPhotoStrip() {
-  const width = canvas.width;
-  const height = canvas.height;
-  const border = 20;
-  const stripCanvas = document.createElement("canvas");
-  const stripCtx = stripCanvas.getContext("2d");
-
-  stripCanvas.width = width + border * 2;
-  stripCanvas.height = (height + border * 2) * 3;
-
-  let loaded = 0;
-  images.forEach((data, index) => {
-    const img = new Image();
-    img.src = data.src;
-
-    img.onload = () => {
-      const y = index * (height + border * 2);
-      stripCtx.fillStyle = "#ffffff"; // White border
-      stripCtx.fillRect(0, y, stripCanvas.width, height + border * 2);
-      stripCtx.drawImage(img, border, y + border, width, height);
-
-      loaded++;
-      if (loaded === 3) {
-        const finalData = stripCanvas.toDataURL("image/png");
-        downloadBtn.href = finalData;
-        downloadBtn.download = "photo_strip.png";
-        downloadBtn.style.display = "inline-block";
-      }
-    };
-  });
-}
-
-// Attach drag to all stickers inside stickerArea
-document.querySelectorAll(".sticker").forEach(sticker => {
-  enableStickerDrag(sticker);
-});
-
-captureBtn.addEventListener("click", countdownAndCapture);
+const video=document.getElementById("video"),placeholder=document.getElementById("camera-placeholder"),captureBtn=document.getElementById("capture"),countdownEl=document.getElementById("countdown"),filterSelect=document.getElementById("filter"),snapSound=document.getElementById("snapSound"),stripContainer=document.getElementById("strip-container"),cameraMessage=document.getElementById("camera-message"),stageCounter=document.getElementById("stage-counter"),shotCount=document.getElementById("shot-count"),stripActions=document.getElementById("strip-actions"),resultPanel=document.getElementById("result-panel"),printedStrip=document.getElementById("printed-strip"),downloadBtn=document.getElementById("download"),buddyInput=document.getElementById("buddy-photos"),workCanvas=document.getElementById("work-canvas"),workCtx=workCanvas.getContext("2d");
+const welcome=document.getElementById("welcome-screen"),app=document.getElementById("booth-app"),enterBtn=document.getElementById("enter-booth"),tabs=[...document.querySelectorAll(".tab")],duoTools=document.getElementById("duo-tools");
+let stream=null,ready=false,mode="solo",myPhotos=[],buddyPhotos=[],timer=null,finalUrl=null;
+const labels=["First pose","Second pose","One more!"];
+async function startCamera(){enterBtn.disabled=true;enterBtn.textContent="Opening your booth…";try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});video.srcObject=stream;await video.play();ready=true;placeholder.classList.add("hidden");app.inert=false;welcome.classList.add("leaving");setTimeout(()=>welcome.remove(),560);cameraMessage.textContent="You're in! Choose a filter and take your first snap."}catch(e){console.error(e);enterBtn.disabled=false;enterBtn.textContent="Try opening again ↗";welcome.querySelector("small").textContent="CAMERA ACCESS WASN'T AVAILABLE — CHECK PERMISSIONS AND TRY AGAIN."}}
+enterBtn.addEventListener("click",startCamera);
+document.getElementById("back-home").addEventListener("click",()=>{if(stream)stream.getTracks().forEach(t=>t.stop());location.reload()});
+function update(){shotCount.textContent=myPhotos.length+" / 3";stageCounter.textContent="TAKE "+String(Math.min(myPhotos.length+1,3)).padStart(2,"0")+" / 03";stripContainer.innerHTML="";labels.forEach((label,i)=>{const slot=document.createElement("div");slot.className="photo-slot";const n=document.createElement("span");n.textContent="0"+(i+1);slot.append(n);if(myPhotos[i]){const img=document.createElement("img");img.src=myPhotos[i];img.alt="Photo "+(i+1);slot.append(img)}else{const b=document.createElement("b"),star=document.createElement("i");b.textContent=label;star.textContent="✳";slot.append(b,star)}stripContainer.append(slot)});stripActions.hidden=!(myPhotos.length===3&&(mode==="solo"||buddyPhotos.length===3));resultPanel.hidden=true}
+function setMode(next){mode=next;tabs.forEach(t=>t.classList.toggle("active",t.dataset.mode===mode));duoTools.hidden=mode!=="duo";document.getElementById("camera-heading").textContent="Your close-up";document.getElementById("strip-heading").textContent=mode==="solo"?"The solo set":"The duo set";document.getElementById("buddy-status").textContent=buddyPhotos.length===3?"Three buddy photos added.":"No buddy photos added yet.";cameraMessage.textContent=mode==="duo"?"Take your three photos, then add the three your buddy sends from anywhere.":"Three snaps, one little strip. Make them count.";update()}
+tabs.forEach(t=>t.addEventListener("click",()=>setMode(t.dataset.mode)));
+filterSelect.addEventListener("change",()=>video.style.filter=filterSelect.value);
+function countdown(){if(!ready){cameraMessage.textContent="Open the booth first so the camera can see you.";return}if(myPhotos.length>=3){cameraMessage.textContent="You've got all three! Start over for another set.";return}if(timer)return;let s=3;countdownEl.textContent=s;captureBtn.disabled=true;timer=setInterval(()=>{s--;if(s>0)countdownEl.textContent=s;else{clearInterval(timer);timer=null;countdownEl.textContent="✳";snapSound.currentTime=0;snapSound.play().catch(()=>{});setTimeout(()=>{takePhoto();countdownEl.textContent="";captureBtn.disabled=false},220)}},850)}
+function takePhoto(){if(!video.videoWidth)return;workCanvas.width=640;workCanvas.height=480;workCtx.save();workCtx.filter=filterSelect.value;workCtx.translate(640,0);workCtx.scale(-1,1);workCtx.drawImage(video,0,0,640,480);workCtx.restore();myPhotos.push(workCanvas.toDataURL("image/jpeg",.9));update();cameraMessage.textContent=myPhotos.length<3?"Lovely. One more pose coming up!":"That's your three! Add your buddy's photos for a duo strip."}
+captureBtn.addEventListener("click",countdown);
+function readFile(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+buddyInput.addEventListener("change",async e=>{const files=[...e.target.files].filter(f=>f.type.startsWith("image/")).slice(0,3);if(files.length!==3){document.getElementById("buddy-status").textContent="Please choose exactly three image files.";return}try{buddyPhotos=await Promise.all(files.map(readFile));document.getElementById("buddy-status").textContent="Three buddy photos added. Your duo strip is ready!";update()}catch(err){document.getElementById("buddy-status").textContent="Couldn't read those photos. Try again."}buddyInput.value=""});
+function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src})}
+async function buildStrip(){const duo=mode==="duo",w=duo?660:360,p=22,pw=duo?286:316,ph=214,g=12,head=76,foot=56,h=head+p+ph*3+g*2+foot+p,out=document.createElement("canvas");out.width=w*2;out.height=h*2;const c=out.getContext("2d");c.scale(2,2);c.fillStyle="#fffaf2";c.fillRect(0,0,w,h);c.fillStyle="#30243e";c.fillRect(0,0,w,head);c.fillStyle="#f5df83";c.font="bold 11px monospace";c.fillText(duo?"SNAPBOOTH / THE DUO EDITION":"SNAPBOOTH / THE SOLO EDITION",p,27);c.fillStyle="#fffaf2";c.font="bold 22px sans-serif";c.fillText(duo?"YOU + YOUR PERSON":"A LITTLE MOMENT",p,55);for(let i=0;i<3;i++){const y=head+p+i*(ph+g);if(duo){const [a,b]=await Promise.all([loadImage(myPhotos[i]),loadImage(buddyPhotos[i])]);c.drawImage(a,p,y,pw,ph);c.drawImage(b,p+pw+18,y,pw,ph);c.fillStyle="#8b7b94";c.font="8px monospace";c.fillText("YOU",p,y+ph+9);c.fillText("YOUR BUDDY",p+pw+18,y+ph+9)}else{const img=await loadImage(myPhotos[i]);c.drawImage(img,p,y,pw,ph)}}c.fillStyle="#8c7d8d";c.font="8px monospace";c.fillText("MADE WITH A LITTLE LOVE  ✳  SNAPBOOTH",p,h-19);return out.toDataURL("image/png")}
+document.getElementById("make-strip").addEventListener("click",async()=>{const btn=document.getElementById("make-strip");btn.disabled=true;btn.textContent="Printing…";try{finalUrl=await buildStrip();printedStrip.innerHTML="";const img=document.createElement("img");img.src=finalUrl;img.alt="Your finished photo strip";printedStrip.append(img);const cap=document.createElement("div");cap.className="print-caption";cap.textContent=mode==="duo"?"SAME FRAME, DIFFERENT PLACES ♡":"A LITTLE MOMENT TO KEEP";printedStrip.append(cap);resultPanel.hidden=false;resultPanel.classList.remove("printed");resultPanel.classList.add("printing");downloadBtn.href=finalUrl;setTimeout(()=>{resultPanel.classList.remove("printing");resultPanel.classList.add("printed");btn.disabled=false;btn.textContent="Print again ↗"},2300)}catch(e){console.error(e);cameraMessage.textContent="Couldn't make the strip. Check the photos and try again.";btn.disabled=false;btn.textContent="Print my strip ↗"}});
+document.getElementById("share-strip").addEventListener("click",async()=>{if(!finalUrl)return;const blob=await(await fetch(finalUrl)).blob(),file=new File([blob],"snapbooth-strip.png",{type:"image/png"});if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:"Our SnapBooth photo strip",text:"A little memory, made together ♡"});else if(navigator.share)await navigator.share({title:"Our SnapBooth photo strip",text:"A little memory, made together ♡",url:location.href});else cameraMessage.textContent="Download the strip, then send the image to your friend."});
+document.getElementById("reset").addEventListener("click",()=>{myPhotos=[];buddyPhotos=[];resultPanel.hidden=true;resultPanel.classList.remove("printing","printed");document.getElementById("buddy-status").textContent="No buddy photos added yet.";update();cameraMessage.textContent="Fresh start! Let's make another little memory."});
+update();
