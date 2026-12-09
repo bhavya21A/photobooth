@@ -7,13 +7,13 @@ enterBtn.addEventListener("click",startCamera);
 document.getElementById("back-home").addEventListener("click",()=>{if(stream)stream.getTracks().forEach(t=>t.stop());location.reload()});
 function currentPhotos(){return mode==="solo"?myPhotos:buddyPhotos}
 function update(){
- const active=currentPhotos(),duoReady=myPhotos.length===3&&buddyPhotos.length===3;
+ const active=currentPhotos(),partnerPhotos=buddyPhotos.length===3?buddyPhotos:(window.liveBuddyPhotos&&window.liveBuddyPhotos.length===3?window.liveBuddyPhotos:buddyPhotos),duoReady=myPhotos.length===3&&partnerPhotos.length===3;
  shotCount.textContent=active.length+" / 3";
  stageCounter.textContent="TAKE "+String(Math.min(active.length+1,3)).padStart(2,"0")+" / 03";
  stripContainer.innerHTML="";
- const groups=mode==="duo"?[{photos:myPhotos,title:"YOU"},{photos:buddyPhotos,title:"YOUR PERSON"}]:[{photos:myPhotos,title:"YOU"}];
+ const groups=mode==="duo"?[{photos:myPhotos,title:"YOU"},{photos:partnerPhotos,title:"YOUR PERSON"}]:[{photos:myPhotos,title:"YOU"}];
  groups.forEach(group=>{group.photos.forEach((photo,i)=>{const slot=document.createElement("div");slot.className="photo-slot";const n=document.createElement("span");n.textContent=group.title+" · 0"+(i+1);const img=document.createElement("img");img.src=photo;img.alt=group.title+" photo "+(i+1);slot.append(n,img);stripContainer.append(slot)})});
- const placeholders=mode==="duo"?buddyPhotos.length:myPhotos.length;
+ const placeholders=mode==="duo"?partnerPhotos.length:myPhotos.length;
  labels.slice(placeholders).forEach((label,index)=>{const i=placeholders+index,slot=document.createElement("div");slot.className="photo-slot";const n=document.createElement("span");n.textContent=(mode==="duo"?"YOUR PERSON":"YOU")+" · 0"+(i+1);const b=document.createElement("b"),star=document.createElement("i");b.textContent=label;star.textContent="✳";slot.append(n,b,star);stripContainer.append(slot)});
  stripActions.hidden=mode==="solo"?myPhotos.length!==3:!duoReady;
  resultPanel.hidden=true;
