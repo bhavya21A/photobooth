@@ -39,7 +39,8 @@ async function renderStrip(forceDuo=false,preview=false){
  const duo=forceDuo||mode==="duo";
  const own=window.liveRoomOwnPhotos?.length===3?window.liveRoomOwnPhotos:myPhotos;
  const buddy=window.liveBuddyPhotos?.length===3?window.liveBuddyPhotos:buddyPhotos;
- const sources=duo?[...Array(3)].flatMap((_,i)=>[own[i],buddy[i]]):myPhotos;\n const count=duo?6:3;
+ const sources=duo?[...Array(3)].flatMap((_,i)=>[own[i],buddy[i]]):myPhotos;
+ const count=duo?6:3;
  const style=document.getElementById("frame-style")?.value||"classic";
  const caption=(document.getElementById("strip-caption-input")?.value||"").trim().slice(0,42);
  const stickers=[...document.querySelectorAll("#sticker-picker button[aria-pressed=true]")].map(b=>b.dataset.sticker);
