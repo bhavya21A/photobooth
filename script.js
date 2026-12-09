@@ -66,7 +66,7 @@ async function buildStrip(forceDuo=false){return renderStrip(forceDuo,false)}
 let previewTimer=null;
 function refreshStripPreview(){clearTimeout(previewTimer);previewTimer=setTimeout(async()=>{try{const data=await renderStrip(mode==="duo"||!!window.liveRoomOwnPhotos,true);const img=new Image();img.onload=()=>{stripPreview.width=img.naturalWidth;stripPreview.height=img.naturalHeight;stripPreview.getContext("2d").drawImage(img,0,0)};img.src=data;}catch(e){console.warn("Preview unavailable",e)}},80);}
 document.getElementById("frame-style").addEventListener("change",refreshStripPreview);
-shotCountSelect.addEventListener("change",()=>{if(myPhotos.length||buddyPhotos.length){cameraMessage.textContent="Changing the photo count starts a fresh set. Retake your photos to match.";myPhotos=[];buddyPhotos=[];window.liveRoomOwnPhotos=[];window.liveBuddyPhotos=[];}update();refreshStripPreview();});
+shotCountSelect.addEventListener("change",()=>{if(myPhotos.length||buddyPhotos.length){cameraMessage.textContent="Changing the photo count starts a fresh set. Retake your photos to match.";myPhotos=[];buddyPhotos=[];window.liveRoomOwnPhotos=[];window.liveBuddyPhotos=[];}update();updateRoomDownload();refreshStripPreview();});
 ["strip-name-one","strip-name-two"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{update();refreshStripPreview();}));
 document.getElementById("strip-caption-input").addEventListener("input",refreshStripPreview);
 document.querySelectorAll("#sticker-picker button").forEach(button=>button.addEventListener("click",()=>{const active=button.getAttribute("aria-pressed")==="true";button.setAttribute("aria-pressed",String(!active));refreshStripPreview();}));
