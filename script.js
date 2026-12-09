@@ -38,43 +38,28 @@ captureBtn.addEventListener("click",countdown);
 function loadImage(src){return new Promise((resolve,reject)=>{const img=new Image();img.crossOrigin="anonymous";img.onload=()=>resolve(img);img.onerror=()=>reject(new Error("A photo could not be loaded for the duo strip. Refresh the room and try again."));img.src=src})}
 const stripPreview=document.getElementById("strip-preview");
 async function renderStrip(forceDuo=false,preview=false){
- const duo=forceDuo||mode==="duo";
- const own=window.liveRoomOwnPhotos?.length===targetShots()?window.liveRoomOwnPhotos:myPhotos;
- const buddy=window.liveBuddyPhotos?.length===targetShots()?window.liveBuddyPhotos:buddyPhotos;
- const sources=duo?[...Array(n)].flatMap((_,i)=>[own[i],buddy[i]]):myPhotos.slice(0,n);
- const n=targetShots(),count=duo?n*2:n;
+ const duo=forceDuo||mode==="duo",n=targetShots();
+ const own=window.liveRoomOwnPhotos?.length===n?window.liveRoomOwnPhotos:myPhotos;
+ const buddy=window.liveBuddyPhotos?.length===n?window.liveBuddyPhotos:buddyPhotos;
+ const sources=duo?Array.from({length:n},(_,i)=>[own[i],buddy[i]]).flat():own.slice(0,n);
  const style=document.getElementById("frame-style")?.value||"classic";
  const nameOne=document.getElementById("strip-name-one")?.value.trim()||"YOU",nameTwo=document.getElementById("strip-name-two")?.value.trim()||"YOUR PERSON";
  const caption=(document.getElementById("strip-caption-input")?.value||"").trim().slice(0,42);
  const stickers=[...document.querySelectorAll("#sticker-picker button[aria-pressed=true]")].map(b=>b.dataset.sticker);
  const themes={classic:{bg:"#fffaf2",ink:"#28223a",accent:"#5548ff",photo:"#eee9f1"},film:{bg:"#202020",ink:"#f5f0df",accent:"#e4ff70",photo:"#393939"},polaroid:{bg:"#e9e4dc",ink:"#29243a",accent:"#ff684d",photo:"#d9d4ce"},contact:{bg:"#f7f1e6",ink:"#25213a",accent:"#5548ff",photo:"#e7e1d7"},scrapbook:{bg:"#f5e8d8",ink:"#49372f",accent:"#ff8fab",photo:"#e6d4c1"}};
  const t=themes[style]||themes.classic,canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
- const W=style==="film"?760:style==="polaroid"?760:style==="contact"?760:760,H=style==="film"?240:style==="polaroid"?340:style==="contact"?300:style==="scrapbook"?330:280;
+ const W=duo?760:420,margin=duo?24:35,gap=duo?18:12,colW=(W-margin*2-gap*(duo?1:0))/(duo?2:1);
+ const photoH=duo?190:220,header=duo?62:42,footer=caption?64:38,H=header+n*(photoH+gap)+footer+24;
  canvas.width=W;canvas.height=H;ctx.fillStyle=t.bg;ctx.fillRect(0,0,W,H);
  const drawText=(txt,x,y,size=24,color=t.ink,font="bold sans-serif",align="left")=>{ctx.fillStyle=color;ctx.font=(font.includes("bold")?"bold ":"normal ")+size+"px "+(font.includes("mono")?"monospace":"sans-serif");ctx.textAlign=align;ctx.fillText(txt,x,y);};
- const emoji=()=>{ctx.font="42px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";stickers.forEach((v,i)=>ctx.fillText(v,34+(i%7)*86,style==="film"?80:86+Math.floor(i/7)*48));};
  const imgs=await Promise.all(sources.map(async src=>{if(!src)return null;try{return await loadImage(src)}catch(e){return null}}));
- const photo=(img,x,y,w,h,index)=>{ctx.fillStyle=t.photo;ctx.fillRect(x,y,w,h);if(img){const scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h)}else{ctx.fillStyle=t.ink;ctx.globalAlpha=.45;ctx.textAlign="center";ctx.font="16px monospace";ctx.fillText(preview?"YOUR PHOTO":"PHOTO",x+w/2,y+h/2);ctx.globalAlpha=1;}};
- const rows=duo?2:1,cols=n,margin=26,gap=10,photoW=(W-margin*2-gap*(cols-1))/cols,photoH=rows===2?190:220,top=duo?65:35;
- if(style==="film"){
-   ctx.fillStyle="#111";ctx.fillRect(0,0,W,H);ctx.fillStyle="#f3edda";ctx.fillRect(45,0,W-90,H);
-   for(let x=8;x<W;x+=42){ctx.fillStyle="#f3edda";ctx.fillRect(x,12,22,20);ctx.fillRect(x,H-32,22,20);}
- }
- for(let row=0;row<rows;row++){
-   const y=top+row*(photoH+gap+30);
-   const personName=row===0?nameOne:nameTwo;
-   if(duo)drawText(personName.toUpperCase(),W/2,y-10,13,style==="film"?"#e4ff70":t.ink,"bold mono","center");
-   for(let col=0;col<n;col++){
-     const idx=duo?col*2+row:col,x=margin+col*(photoW+gap);
-     if(style==="polaroid"){ctx.fillStyle="#fff";ctx.fillRect(x,y,photoW,photoH+27);photo(imgs[idx],x+5,y+5,photoW-10,photoH-5,idx);}
-     else if(style==="scrapbook"){ctx.fillStyle="#fffdf7";ctx.fillRect(x-3,y-3,photoW+6,photoH+6);photo(imgs[idx],x,y,photoW,photoH,idx);ctx.fillStyle=t.accent;ctx.fillRect(x+photoW*.35,y-7,photoW*.3,12);}
-     else {photo(imgs[idx],x,y,photoW,photoH,idx);if(style==="film"){ctx.strokeStyle="#e4ff70";ctx.lineWidth=2;ctx.strokeRect(x,y,photoW,photoH);}}
-   }
- }
- const stickerPositions=stickers.map(v=>({v,x:18+Math.random()*(W-55),y:35+Math.random()*(H-70)}));
- ctx.font="30px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";stickerPositions.forEach(o=>ctx.fillText(o.v,o.x,o.y));
+ const photo=(img,x,y,w,h)=>{ctx.fillStyle=t.photo;ctx.fillRect(x,y,w,h);if(img){const scale=Math.max(w/img.width,h/img.height),sw=w/scale,sh=h/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2;ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h)}else{ctx.fillStyle=t.ink;ctx.globalAlpha=.45;ctx.textAlign="center";ctx.font="16px monospace";ctx.fillText(preview?"YOUR PHOTO":"PHOTO",x+w/2,y+h/2);ctx.globalAlpha=1;}};
+ if(style==="film"){ctx.fillStyle="#111";ctx.fillRect(0,0,W,H);ctx.fillStyle="#f3edda";ctx.fillRect(duo?18:12,0,W-(duo?36:24),H);for(let x=8;x<W;x+=42){ctx.fillStyle="#f3edda";ctx.fillRect(x,12,22,20);ctx.fillRect(x,H-32,22,20);}}
+ const groups=duo?[{name:nameOne,offset:0},{name:nameTwo,offset:1}]:[{name:nameOne,offset:0}];
+ groups.forEach((group,col)=>{const x=margin+col*(colW+gap);if(duo)drawText(group.name.toUpperCase(),x+colW/2,34,13,style==="film"?"#e4ff70":t.ink,"bold mono","center");for(let i=0;i<n;i++){const y=header+i*(photoH+gap),idx=duo?i*2+group.offset:i;if(style==="polaroid"){ctx.fillStyle="#fff";ctx.fillRect(x,y,colW,photoH+24);photo(imgs[idx],x+5,y+5,colW-10,photoH-5);}else if(style==="scrapbook"){ctx.fillStyle="#fffdf7";ctx.fillRect(x-3,y-3,colW+6,photoH+6);photo(imgs[idx],x,y,colW,photoH);ctx.fillStyle=t.accent;ctx.fillRect(x+colW*.35,y-7,colW*.3,12);}else{photo(imgs[idx],x,y,colW,photoH);if(style==="film"){ctx.strokeStyle="#e4ff70";ctx.lineWidth=2;ctx.strokeRect(x,y,colW,photoH);}}}});
+ stickers.forEach(v=>{const x=18+Math.random()*(W-55),y=45+Math.random()*(H-85);ctx.font="30px 'Apple Color Emoji','Segoe UI Emoji',sans-serif";ctx.fillText(v,x,y);});
  if(caption)drawText(caption,W/2,H-18,16,t.ink,"bold sans-serif","center");
- if(style==="film"){drawText("35MM  •  SNAP!BOOTH",W/2,H-42,11,"#f3edda","bold mono","center");}
+ if(style==="film")drawText("35MM  •  SNAP!BOOTH",W/2,H-42,11,"#f3edda","bold mono","center");
  return canvas.toDataURL("image/png");
 }
 async function buildStrip(forceDuo=false){return renderStrip(forceDuo,false)}
