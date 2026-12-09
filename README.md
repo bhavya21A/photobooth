@@ -1,34 +1,29 @@
-# 📸 Snap Booth — Web Photobooth App
+# SnapBooth — A little photo studio
 
-An interactive webcam photobooth built using HTML, CSS, and JavaScript. Capture fun moments with filters, drag-and-drop stickers, and downloadable vertical photo strips.
+A browser-based photobooth built with HTML, CSS and JavaScript. Capture a three-photo set, experiment with filters, and print a downloadable photo strip. Duo Booth lets you combine your three photos with three photos sent by a friend.
 
-## 👩‍💻 Developed by
-**[@bhavya21A](https://github.com/bhavya21A)**
+## Features
+- Camera permission is requested only after you enter the booth.
+- Live webcam preview and 3-second countdown.
+- Ten looks, including Mono Mood, Vintage Film, Pop Flash, Soft Glow, Peachy, Cool Crush, Disposable Cam and Noir.
+- Three-shot solo photo strip.
+- Duo photo strip: add three image files from a friend and combine both sets into one paired layout.
+- Animated virtual printer, PNG download and native device sharing when supported.
+- Responsive layout for desktop and mobile.
 
-## 🚀 Features
-- 🎥 Live webcam preview
-- 🎨 Real-time filters (sepia, grayscale, blur, contrast, etc.)
-- ⏱ Countdown timer with shutter sound
-- 🖼️ Drag-and-drop stickers
-- 📸 Image capture & preview strip
-- ⬇️ Download vertical photo strip with Instagram-style border
+## Run locally
+1. Clone or download this repository.
+2. Open `index.html` in a modern browser, or serve the folder locally.
+3. Enter the booth and allow camera access.
+4. Capture three photos. In Duo Booth, add three photos your friend has sent you.
+5. Print, download or share the finished strip.
 
-## 📂 Project Structure
-photobooth/
-├── index.html # Main web page
-├── style.css # Styling
-├── script.js # Functionality
-└── snap.mp3 # Camera shutter sound
+Camera access requires a secure context (HTTPS or localhost) in supported browsers.
 
-## 🧪 How to Run
-1. Clone the repo or download the ZIP.
-2. Open `index.html` in your browser.
-3. Allow webcam access.
-4. Customize with filters/stickers and capture photos!
+## About Duo Booth
+The current Duo Booth is a photo-combining workflow, not a live multiplayer room. One person captures their set and adds the other person's three image files. A shared room where two people join from separate devices and see each other's photos live needs a realtime backend and storage service; that is not configured in this static frontend yet.
 
-## 🔗 Live Demo 
-[Live version here](https://bhavya21a.github.io/photobooth/)
+## Live demo
+https://bhavya21a.github.io/photobooth/
 
----
-
-📦 **Happy snapping!**
+Made by [@bhavya21A](https://github.com/bhavya21A).
